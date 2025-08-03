@@ -1,0 +1,4348 @@
+{
+  "openrpc": "1.2.6",
+  "info": {
+    "title": "Language Server Protocol",
+    "version": "3.16.0",
+    "description": "The Language Server Protocol (LSP) defines the protocol used between an editor or IDE and a language server that provides language features like auto complete, go to definition, find all references etc.",
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "name": "Language Server",
+      "url": "stdio://",
+      "description": "Language server running over stdio"
+    }
+  ],
+  "methods": [
+    {
+      "name": "initialize",
+      "summary": "Initialize Request",
+      "description": "The initialize request is sent as the first request from the client to the server.",
+      "params": [
+        {
+          "name": "processId",
+          "schema": {
+            "oneOf": [
+              { "type": "integer" },
+              { "type": "null" }
+            ]
+          },
+          "description": "The process Id of the parent process that started the server."
+        },
+        {
+          "name": "clientInfo",
+          "schema": {
+            "$ref": "#/components/schemas/ClientInfo"
+          },
+          "required": false,
+          "description": "Information about the client"
+        },
+        {
+          "name": "locale",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The locale the client is currently showing the user interface in."
+        },
+        {
+          "name": "rootPath",
+          "schema": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "required": false,
+          "deprecated": true,
+          "description": "The rootPath of the workspace."
+        },
+        {
+          "name": "rootUri",
+          "schema": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/DocumentUri" },
+              { "type": "null" }
+            ]
+          },
+          "description": "The rootUri of the workspace."
+        },
+        {
+          "name": "initializationOptions",
+          "schema": {},
+          "required": false,
+          "description": "User provided initialization options."
+        },
+        {
+          "name": "capabilities",
+          "schema": {
+            "$ref": "#/components/schemas/ClientCapabilities"
+          },
+          "description": "The capabilities provided by the client"
+        },
+        {
+          "name": "trace",
+          "schema": {
+            "$ref": "#/components/schemas/TraceValue"
+          },
+          "required": false,
+          "description": "The initial trace setting."
+        },
+        {
+          "name": "workspaceFolders",
+          "schema": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/WorkspaceFolder" }
+              },
+              { "type": "null" }
+            ]
+          },
+          "required": false,
+          "description": "The workspace folders configured in the client when the server starts."
+        }
+      ],
+      "result": {
+        "name": "InitializeResult",
+        "schema": {
+          "$ref": "#/components/schemas/InitializeResult"
+        }
+      },
+      "errors": [
+        {
+          "code": 1,
+          "message": "Unknown protocol version"
+        }
+      ]
+    },
+    {
+      "name": "initialized",
+      "summary": "Initialized Notification",
+      "description": "The initialized notification is sent from the client to the server after the client received the result of the initialize request.",
+      "params": [],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "shutdown",
+      "summary": "Shutdown Request",
+      "description": "The shutdown request is sent from the client to the server. It asks the server to shut down, but to not exit.",
+      "params": [],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "exit",
+      "summary": "Exit Notification",
+      "description": "A notification to ask the server to exit its process.",
+      "params": [],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "$/logTrace",
+      "summary": "LogTrace Notification",
+      "description": "A notification to log the trace of the server's execution.",
+      "params": [
+        {
+          "name": "message",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The message to be logged."
+        },
+        {
+          "name": "verbose",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Additional information that can be computed if the trace configuration is set to 'verbose'"
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "$/setTrace",
+      "summary": "SetTrace Notification",
+      "description": "A notification that should be used by the client to modify the trace setting of the server.",
+      "params": [
+        {
+          "name": "value",
+          "schema": {
+            "$ref": "#/components/schemas/TraceValue"
+          },
+          "description": "The new value that should be assigned to the trace setting."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "window/showMessage",
+      "summary": "ShowMessage Notification",
+      "description": "The show message notification is sent from a server to a client to ask the client to display a particular message in the user interface.",
+      "params": [
+        {
+          "name": "type",
+          "schema": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "description": "The message type."
+        },
+        {
+          "name": "message",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The actual message."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "window/showMessageRequest",
+      "summary": "ShowMessage Request",
+      "description": "The show message request is sent from a server to a client to ask the client to display a particular message in the user interface.",
+      "params": [
+        {
+          "name": "type",
+          "schema": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "description": "The message type."
+        },
+        {
+          "name": "message",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The actual message."
+        },
+        {
+          "name": "actions",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/MessageActionItem" }
+          },
+          "required": false,
+          "description": "The message action items to present."
+        }
+      ],
+      "result": {
+        "name": "MessageActionItem",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/MessageActionItem" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "window/showDocument",
+      "summary": "Show Document Request",
+      "description": "The show document request is sent from a server to a client to ask the client to display a particular document in the user interface.",
+      "params": [
+        {
+          "name": "uri",
+          "schema": {
+            "$ref": "#/components/schemas/URI"
+          },
+          "description": "The document uri to show."
+        },
+        {
+          "name": "external",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Indicates to show the resource in an external program."
+        },
+        {
+          "name": "takeFocus",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "An optional property to indicate whether the editor showing the document should take focus or not."
+        },
+        {
+          "name": "selection",
+          "schema": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "required": false,
+          "description": "An optional selection range if the document is a text document."
+        }
+      ],
+      "result": {
+        "name": "ShowDocumentResult",
+        "schema": {
+          "$ref": "#/components/schemas/ShowDocumentResult"
+        }
+      }
+    },
+    {
+      "name": "window/logMessage",
+      "summary": "LogMessage Notification",
+      "description": "The log message notification is sent from the server to the client to ask the client to log a particular message.",
+      "params": [
+        {
+          "name": "type",
+          "schema": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "description": "The message type."
+        },
+        {
+          "name": "message",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The actual message."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "window/workDoneProgress/create",
+      "summary": "Creating Work Done Progress",
+      "description": "The window/workDoneProgress/create request is sent from the server to the client to ask the client to create a work done progress.",
+      "params": [
+        {
+          "name": "token",
+          "schema": {
+            "$ref": "#/components/schemas/ProgressToken"
+          },
+          "description": "The token to be used to report progress."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "window/workDoneProgress/cancel",
+      "summary": "Canceling a Work Done Progress",
+      "description": "The window/workDoneProgress/cancel notification is sent from the client to the server to cancel a progress initiated on the server side.",
+      "params": [
+        {
+          "name": "token",
+          "schema": {
+            "$ref": "#/components/schemas/ProgressToken"
+          },
+          "description": "The token to be used to report progress."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "telemetry/event",
+      "summary": "Telemetry Notification",
+      "description": "The telemetry notification is sent from the server to the client to ask the client to log a telemetry event.",
+      "params": [
+        {
+          "name": "data",
+          "schema": {},
+          "description": "The telemetry data"
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "client/registerCapability",
+      "summary": "Register Capability",
+      "description": "The client/registerCapability request is sent from the server to the client to register for a new capability on the client side.",
+      "params": [
+        {
+          "name": "registrations",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Registration" }
+          },
+          "description": "The registrations to add."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "client/unregisterCapability",
+      "summary": "Unregister Capability",
+      "description": "The client/unregisterCapability request is sent from the server to the client to unregister a previously registered capability.",
+      "params": [
+        {
+          "name": "unregisterations",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Unregistration" }
+          },
+          "description": "The unregistrations to remove."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "workspace/workspaceFolders",
+      "summary": "Workspace folders request",
+      "description": "The workspace/workspaceFolders request is sent from the server to the client to fetch the current open list of workspace folders.",
+      "params": [],
+      "result": {
+        "name": "WorkspaceFolders",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/WorkspaceFolder" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "workspace/didChangeWorkspaceFolders",
+      "summary": "DidChangeWorkspaceFolders Notification",
+      "description": "The workspace/didChangeWorkspaceFolders notification is sent from the client to the server to inform the server about workspace folder configuration changes.",
+      "params": [
+        {
+          "name": "event",
+          "schema": {
+            "$ref": "#/components/schemas/WorkspaceFoldersChangeEvent"
+          },
+          "description": "The actual workspace folder change event."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "workspace/didChangeConfiguration",
+      "summary": "DidChangeConfiguration Notification",
+      "description": "A notification sent from the client to the server to signal the change of configuration settings.",
+      "params": [
+        {
+          "name": "settings",
+          "schema": {},
+          "description": "The actual changed settings"
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "workspace/configuration",
+      "summary": "Configuration Request",
+      "description": "The workspace/configuration request is sent from the server to the client to fetch configuration settings from the client.",
+      "params": [
+        {
+          "name": "items",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ConfigurationItem" }
+          },
+          "description": "The configuration items to fetch."
+        }
+      ],
+      "result": {
+        "name": "Configuration",
+        "schema": {
+          "type": "array",
+          "items": {}
+        }
+      }
+    },
+    {
+      "name": "workspace/didChangeWatchedFiles",
+      "summary": "DidChangeWatchedFiles Notification",
+      "description": "The watched files notification is sent from the client to the server when the client detects changes to files and folders watched by the language client.",
+      "params": [
+        {
+          "name": "changes",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileEvent" }
+          },
+          "description": "The actual file events."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "workspace/symbol",
+      "summary": "Workspace Symbols Request",
+      "description": "The workspace symbol request is sent from the client to the server to list project-wide symbols matching the query string.",
+      "params": [
+        {
+          "name": "query",
+          "schema": {
+            "type": "string"
+          },
+          "description": "A query string to filter symbols by."
+        }
+      ],
+      "result": {
+        "name": "SymbolInformation",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/SymbolInformation" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "workspace/executeCommand",
+      "summary": "Execute a command",
+      "description": "The workspace/executeCommand request is sent from the client to the server to trigger command execution on the server.",
+      "params": [
+        {
+          "name": "command",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The identifier of the actual command handler."
+        },
+        {
+          "name": "arguments",
+          "schema": {
+            "type": "array",
+            "items": {}
+          },
+          "required": false,
+          "description": "Arguments that the command should be invoked with."
+        }
+      ],
+      "result": {
+        "name": "any",
+        "schema": {}
+      }
+    },
+    {
+      "name": "workspace/applyEdit",
+      "summary": "Applies a WorkspaceEdit",
+      "description": "The workspace/applyEdit request is sent from the server to the client to modify resource on the client side.",
+      "params": [
+        {
+          "name": "label",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "An optional label of the workspace edit."
+        },
+        {
+          "name": "edit",
+          "schema": {
+            "$ref": "#/components/schemas/WorkspaceEdit"
+          },
+          "description": "The edits to apply."
+        }
+      ],
+      "result": {
+        "name": "ApplyWorkspaceEditResponse",
+        "schema": {
+          "$ref": "#/components/schemas/ApplyWorkspaceEditResponse"
+        }
+      }
+    },
+    {
+      "name": "workspace/willCreateFiles",
+      "summary": "WillCreateFiles Request",
+      "description": "The will create files request is sent from the client to the server before files are actually created.",
+      "params": [
+        {
+          "name": "files",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileCreate" }
+          },
+          "description": "An array of all files/folders created in this operation."
+        }
+      ],
+      "result": {
+        "name": "WorkspaceEdit",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/WorkspaceEdit" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "workspace/didCreateFiles",
+      "summary": "DidCreateFiles Notification",
+      "description": "The did create files notification is sent from the client to the server when files were created from within the client.",
+      "params": [
+        {
+          "name": "files",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileCreate" }
+          },
+          "description": "An array of all files/folders created in this operation."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "workspace/willRenameFiles",
+      "summary": "WillRenameFiles Request",
+      "description": "The will rename files request is sent from the client to the server before files are actually renamed.",
+      "params": [
+        {
+          "name": "files",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileRename" }
+          },
+          "description": "An array of all files/folders renamed in this operation."
+        }
+      ],
+      "result": {
+        "name": "WorkspaceEdit",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/WorkspaceEdit" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "workspace/didRenameFiles",
+      "summary": "DidRenameFiles Notification",
+      "description": "The did rename files notification is sent from the client to the server when files were renamed from within the client.",
+      "params": [
+        {
+          "name": "files",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileRename" }
+          },
+          "description": "An array of all files/folders renamed in this operation."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "workspace/willDeleteFiles",
+      "summary": "WillDeleteFiles Request",
+      "description": "The will delete files request is sent from the client to the server before files are actually deleted.",
+      "params": [
+        {
+          "name": "files",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileDelete" }
+          },
+          "description": "An array of all files/folders deleted in this operation."
+        }
+      ],
+      "result": {
+        "name": "WorkspaceEdit",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/WorkspaceEdit" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "workspace/didDeleteFiles",
+      "summary": "DidDeleteFiles Notification",
+      "description": "The did delete files notification is sent from the client to the server when files were deleted from within the client.",
+      "params": [
+        {
+          "name": "files",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FileDelete" }
+          },
+          "description": "An array of all files/folders deleted in this operation."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/didOpen",
+      "summary": "DidOpenTextDocument Notification",
+      "description": "The document open notification is sent from the client to the server to signal newly opened text documents.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentItem"
+          },
+          "description": "The document that was opened."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/didChange",
+      "summary": "DidChangeTextDocument Notification",
+      "description": "The document change notification is sent from the client to the server to signal changes to a text document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/VersionedTextDocumentIdentifier"
+          },
+          "description": "The document that did change."
+        },
+        {
+          "name": "contentChanges",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TextDocumentContentChangeEvent" }
+          },
+          "description": "The actual content changes."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/willSave",
+      "summary": "WillSaveTextDocument Notification",
+      "description": "The document will save notification is sent from the client to the server before the document is actually saved.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document that will be saved."
+        },
+        {
+          "name": "reason",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentSaveReason"
+          },
+          "description": "The 'TextDocumentSaveReason'."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/willSaveWaitUntil",
+      "summary": "WillSaveWaitUntilTextDocument Request",
+      "description": "The document will save request is sent from the client to the server before the document is actually saved.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document that will be saved."
+        },
+        {
+          "name": "reason",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentSaveReason"
+          },
+          "description": "The 'TextDocumentSaveReason'."
+        }
+      ],
+      "result": {
+        "name": "TextEdit",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/TextEdit" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/didSave",
+      "summary": "DidSaveTextDocument Notification",
+      "description": "The document save notification is sent from the client to the server when the document was saved in the client.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document that was saved."
+        },
+        {
+          "name": "text",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional the content when saved."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/didClose",
+      "summary": "DidCloseTextDocument Notification",
+      "description": "The document close notification is sent from the client to the server when the document got closed in the client.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document that was closed."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/publishDiagnostics",
+      "summary": "PublishDiagnostics Notification",
+      "description": "Diagnostics notification are sent from the server to the client to signal results of validation runs.",
+      "params": [
+        {
+          "name": "uri",
+          "schema": {
+            "$ref": "#/components/schemas/DocumentUri"
+          },
+          "description": "The URI for which diagnostic information is reported."
+        },
+        {
+          "name": "version",
+          "schema": {
+            "type": "integer"
+          },
+          "required": false,
+          "description": "Optional the version number of the document the diagnostics are published for."
+        },
+        {
+          "name": "diagnostics",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Diagnostic" }
+          },
+          "description": "An array of diagnostic information items."
+        }
+      ],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/completion",
+      "summary": "Completion Request",
+      "description": "The Completion request is sent from the client to the server to compute completion items at a given cursor position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        },
+        {
+          "name": "context",
+          "schema": {
+            "$ref": "#/components/schemas/CompletionContext"
+          },
+          "required": false,
+          "description": "The completion context."
+        }
+      ],
+      "result": {
+        "name": "CompletionResult",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/CompletionItem" }
+            },
+            { "$ref": "#/components/schemas/CompletionList" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "completionItem/resolve",
+      "summary": "Completion Item Resolve Request",
+      "description": "The request is sent from the client to the server to resolve additional information for a given completion item.",
+      "params": [
+        {
+          "name": "completionItem",
+          "schema": {
+            "$ref": "#/components/schemas/CompletionItem"
+          },
+          "description": "The completion item to resolve."
+        }
+      ],
+      "result": {
+        "name": "CompletionItem",
+        "schema": {
+          "$ref": "#/components/schemas/CompletionItem"
+        }
+      }
+    },
+    {
+      "name": "textDocument/hover",
+      "summary": "Hover Request",
+      "description": "The hover request is sent from the client to the server to request hover information at a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "Hover",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/Hover" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/signatureHelp",
+      "summary": "Signature Help Request",
+      "description": "The signature help request is sent from the client to the server to request signature information at a given cursor position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        },
+        {
+          "name": "context",
+          "schema": {
+            "$ref": "#/components/schemas/SignatureHelpContext"
+          },
+          "required": false,
+          "description": "The signature help context."
+        }
+      ],
+      "result": {
+        "name": "SignatureHelp",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/SignatureHelp" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/declaration",
+      "summary": "Goto Declaration Request",
+      "description": "The go to declaration request is sent from the client to the server to resolve the declaration location of a symbol at a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "Declaration",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/Location" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Location" }
+            },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/LocationLink" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/definition",
+      "summary": "Goto Definition Request",
+      "description": "The go to definition request is sent from the client to the server to resolve the definition location of a symbol at a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "Definition",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/Location" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Location" }
+            },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/LocationLink" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/typeDefinition",
+      "summary": "Goto Type Definition Request",
+      "description": "The go to type definition request is sent from the client to the server to resolve the type definition location of a symbol at a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "TypeDefinition",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/Location" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Location" }
+            },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/LocationLink" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/implementation",
+      "summary": "Goto Implementation Request",
+      "description": "The go to implementation request is sent from the client to the server to resolve the implementation location of a symbol at a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "Implementation",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/Location" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Location" }
+            },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/LocationLink" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/references",
+      "summary": "Find References Request",
+      "description": "The references request is sent from the client to the server to resolve project-wide references for the symbol denoted by the given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        },
+        {
+          "name": "context",
+          "schema": {
+            "$ref": "#/components/schemas/ReferenceContext"
+          },
+          "description": "The reference context."
+        }
+      ],
+      "result": {
+        "name": "References",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Location" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/documentHighlight",
+      "summary": "Document Highlights Request",
+      "description": "The document highlight request is sent from the client to the server to resolve a document highlights for a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "DocumentHighlight",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentHighlight" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/documentSymbol",
+      "summary": "Document Symbols Request",
+      "description": "The document symbol request is sent from the client to the server.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        }
+      ],
+      "result": {
+        "name": "DocumentSymbol",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentSymbol" }
+            },
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/SymbolInformation" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/codeAction",
+      "summary": "Code Action Request",
+      "description": "The code action request is sent from the client to the server to compute commands for a given text document and range.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document in which the command was invoked."
+        },
+        {
+          "name": "range",
+          "schema": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "description": "The range for which the command was invoked."
+        },
+        {
+          "name": "context",
+          "schema": {
+            "$ref": "#/components/schemas/CodeActionContext"
+          },
+          "description": "Context carrying additional information."
+        }
+      ],
+      "result": {
+        "name": "CodeAction",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  { "$ref": "#/components/schemas/Command" },
+                  { "$ref": "#/components/schemas/CodeAction" }
+                ]
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "codeAction/resolve",
+      "summary": "Code Action Resolve Request",
+      "description": "The request is sent from the client to the server to resolve additional information for a given code action.",
+      "params": [
+        {
+          "name": "codeAction",
+          "schema": {
+            "$ref": "#/components/schemas/CodeAction"
+          },
+          "description": "The code action to resolve."
+        }
+      ],
+      "result": {
+        "name": "CodeAction",
+        "schema": {
+          "$ref": "#/components/schemas/CodeAction"
+        }
+      }
+    },
+    {
+      "name": "textDocument/codeLens",
+      "summary": "Code Lens Request",
+      "description": "The code lens request is sent from the client to the server to compute code lenses for a given text document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document to request code lens for."
+        }
+      ],
+      "result": {
+        "name": "CodeLens",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/CodeLens" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "codeLens/resolve",
+      "summary": "Code Lens Resolve Request",
+      "description": "The code lens resolve request is sent from the client to the server to resolve the command for a given code lens item.",
+      "params": [
+        {
+          "name": "codeLens",
+          "schema": {
+            "$ref": "#/components/schemas/CodeLens"
+          },
+          "description": "The code lens to resolve."
+        }
+      ],
+      "result": {
+        "name": "CodeLens",
+        "schema": {
+          "$ref": "#/components/schemas/CodeLens"
+        }
+      }
+    },
+    {
+      "name": "workspace/codeLens/refresh",
+      "summary": "Code Lens Refresh Request",
+      "description": "The workspace/codeLens/refresh request is sent from the server to the client.",
+      "params": [],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/documentLink",
+      "summary": "Document Link Request",
+      "description": "The document links request is sent from the client to the server to request the location of links in a document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document to provide document links for."
+        }
+      ],
+      "result": {
+        "name": "DocumentLink",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/DocumentLink" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "documentLink/resolve",
+      "summary": "Document Link Resolve Request",
+      "description": "The document link resolve request is sent from the client to the server to resolve the target of a given document link.",
+      "params": [
+        {
+          "name": "documentLink",
+          "schema": {
+            "$ref": "#/components/schemas/DocumentLink"
+          },
+          "description": "The document link to resolve."
+        }
+      ],
+      "result": {
+        "name": "DocumentLink",
+        "schema": {
+          "$ref": "#/components/schemas/DocumentLink"
+        }
+      }
+    },
+    {
+      "name": "textDocument/documentColor",
+      "summary": "Document Color Request",
+      "description": "The document color request is sent from the client to the server to list all color references found in a given text document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        }
+      ],
+      "result": {
+        "name": "ColorInformation",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/components/schemas/ColorInformation" }
+        }
+      }
+    },
+    {
+      "name": "textDocument/colorPresentation",
+      "summary": "Color Presentation Request",
+      "description": "The color presentation request is sent from the client to the server to obtain a list of presentations for a color value at a given location.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "color",
+          "schema": {
+            "$ref": "#/components/schemas/Color"
+          },
+          "description": "The color information to request presentations for."
+        },
+        {
+          "name": "range",
+          "schema": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "description": "The range where the color would be inserted."
+        }
+      ],
+      "result": {
+        "name": "ColorPresentation",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/components/schemas/ColorPresentation" }
+        }
+      }
+    },
+    {
+      "name": "textDocument/formatting",
+      "summary": "Document Formatting Request",
+      "description": "The document formatting request is sent from the client to the server to format a whole document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document to format."
+        },
+        {
+          "name": "options",
+          "schema": {
+            "$ref": "#/components/schemas/FormattingOptions"
+          },
+          "description": "The format options."
+        }
+      ],
+      "result": {
+        "name": "TextEdit",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/TextEdit" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/rangeFormatting",
+      "summary": "Document Range Formatting Request",
+      "description": "The document range formatting request is sent from the client to the server to format a given range in a document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The document to format."
+        },
+        {
+          "name": "range",
+          "schema": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "description": "The range to format"
+        },
+        {
+          "name": "options",
+          "schema": {
+            "$ref": "#/components/schemas/FormattingOptions"
+          },
+          "description": "The format options"
+        }
+      ],
+      "result": {
+        "name": "TextEdit",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/TextEdit" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/onTypeFormatting",
+      "summary": "Document on Type Formatting Request",
+      "description": "The document on type formatting request is sent from the client to the server to format parts of the document during typing.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        },
+        {
+          "name": "ch",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The character that has been typed."
+        },
+        {
+          "name": "options",
+          "schema": {
+            "$ref": "#/components/schemas/FormattingOptions"
+          },
+          "description": "The format options."
+        }
+      ],
+      "result": {
+        "name": "TextEdit",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/TextEdit" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/rename",
+      "summary": "Rename Request",
+      "description": "The rename request is sent from the client to the server to ask the server to compute a workspace change so that the client can perform a workspace-wide rename of a symbol.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        },
+        {
+          "name": "newName",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The new name of the symbol."
+        }
+      ],
+      "result": {
+        "name": "WorkspaceEdit",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/WorkspaceEdit" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/prepareRename",
+      "summary": "Prepare Rename Request",
+      "description": "The prepare rename request is sent from the client to the server to setup and test the validity of a rename operation at a given location.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "PrepareRename",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/Range" },
+            {
+              "type": "object",
+              "properties": {
+                "range": { "$ref": "#/components/schemas/Range" },
+                "placeholder": { "type": "string" }
+              },
+              "required": ["range", "placeholder"]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "defaultBehavior": { "type": "boolean" }
+              },
+              "required": ["defaultBehavior"]
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/foldingRange",
+      "summary": "Folding Range Request",
+      "description": "The folding range request is sent from the client to the server to return all folding ranges found in a given text document.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        }
+      ],
+      "result": {
+        "name": "FoldingRange",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/FoldingRange" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/selectionRange",
+      "summary": "Selection Range Request",
+      "description": "The selection range request is sent from the client to the server to return suggested selection ranges at an array of given positions.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "positions",
+          "schema": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Position" }
+          },
+          "description": "The positions inside the text document."
+        }
+      ],
+      "result": {
+        "name": "SelectionRange",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/SelectionRange" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/prepareCallHierarchy",
+      "summary": "Prepare Call Hierarchy Request",
+      "description": "The call hierarchy request is sent from the client to the server to return a call hierarchy for the language element of given text document positions.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "CallHierarchyItem",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/CallHierarchyItem" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "callHierarchy/incomingCalls",
+      "summary": "Call Hierarchy Incoming Calls",
+      "description": "The request is sent from the client to the server to resolve incoming calls for a given call hierarchy item.",
+      "params": [
+        {
+          "name": "item",
+          "schema": {
+            "$ref": "#/components/schemas/CallHierarchyItem"
+          },
+          "description": "The call hierarchy item."
+        }
+      ],
+      "result": {
+        "name": "CallHierarchyIncomingCall",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/CallHierarchyIncomingCall" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "callHierarchy/outgoingCalls",
+      "summary": "Call Hierarchy Outgoing Calls",
+      "description": "The request is sent from the client to the server to resolve outgoing calls for a given call hierarchy item.",
+      "params": [
+        {
+          "name": "item",
+          "schema": {
+            "$ref": "#/components/schemas/CallHierarchyItem"
+          },
+          "description": "The call hierarchy item."
+        }
+      ],
+      "result": {
+        "name": "CallHierarchyOutgoingCall",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/CallHierarchyOutgoingCall" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/semanticTokens/full",
+      "summary": "Semantic Tokens Full",
+      "description": "The request is sent from the client to the server to resolve semantic tokens for a given file.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        }
+      ],
+      "result": {
+        "name": "SemanticTokens",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/SemanticTokens" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/semanticTokens/full/delta",
+      "summary": "Semantic Tokens Full Delta",
+      "description": "The request is sent from the client to the server to resolve semantic token delta for a given file.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "previousResultId",
+          "schema": {
+            "type": "string"
+          },
+          "description": "The result id of a previous response."
+        }
+      ],
+      "result": {
+        "name": "SemanticTokensDelta",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/SemanticTokens" },
+            { "$ref": "#/components/schemas/SemanticTokensDelta" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/semanticTokens/range",
+      "summary": "Semantic Tokens Range",
+      "description": "The request is sent from the client to the server to resolve semantic tokens for a given range.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "range",
+          "schema": {
+            "$ref": "#/components/schemas/Range"
+          },
+          "description": "The range the semantic tokens are requested for."
+        }
+      ],
+      "result": {
+        "name": "SemanticTokens",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/SemanticTokens" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "workspace/semanticTokens/refresh",
+      "summary": "Semantic Tokens Refresh",
+      "description": "The workspace/semanticTokens/refresh request is sent from the server to the client.",
+      "params": [],
+      "result": {
+        "name": "void",
+        "schema": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "name": "textDocument/linkedEditingRange",
+      "summary": "Linked Editing Range",
+      "description": "The linked editing request is sent from the client to the server to return for a given position in a document the range of the symbol at the position and all ranges that have the same content.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "LinkedEditingRanges",
+        "schema": {
+          "oneOf": [
+            { "$ref": "#/components/schemas/LinkedEditingRanges" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "textDocument/moniker",
+      "summary": "Monikers",
+      "description": "The textDocument/moniker request is sent from the client to the server to get the symbol monikers for a given text document position.",
+      "params": [
+        {
+          "name": "textDocument",
+          "schema": {
+            "$ref": "#/components/schemas/TextDocumentIdentifier"
+          },
+          "description": "The text document."
+        },
+        {
+          "name": "position",
+          "schema": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "description": "The position inside the text document."
+        }
+      ],
+      "result": {
+        "name": "Moniker",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/Moniker" }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  ],
+  "components": {
+    "schemas": {
+      "DocumentUri": {
+        "type": "string",
+        "description": "A tagging type for string properties that are actually document URIs."
+      },
+      "URI": {
+        "type": "string",
+        "description": "A tagging type for string properties that are actually URIs."
+      },
+      "TraceValue": {
+        "type": "string",
+        "enum": ["off", "messages", "verbose"],
+        "description": "A TraceValue represents the level of verbosity with which the server systematically reports its execution trace."
+      },
+      "Position": {
+        "type": "object",
+        "description": "Position in a text document expressed as zero-based line and zero-based character offset.",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Line position in a document (zero-based)."
+          },
+          "character": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Character offset on a line in a document (zero-based)."
+          }
+        },
+        "required": ["line", "character"]
+      },
+      "Range": {
+        "type": "object",
+        "description": "A range in a text document expressed as (zero-based) start and end positions.",
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Position",
+            "description": "The range's start position."
+          },
+          "end": {
+            "$ref": "#/components/schemas/Position",
+            "description": "The range's end position."
+          }
+        },
+        "required": ["start", "end"]
+      },
+      "Location": {
+        "type": "object",
+        "description": "Represents a location inside a resource, such as a line inside a text file.",
+        "properties": {
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri"
+          },
+          "range": {
+            "$ref": "#/components/schemas/Range"
+          }
+        },
+        "required": ["uri", "range"]
+      },
+      "LocationLink": {
+        "type": "object",
+        "description": "Represents a link between a source and a target location.",
+        "properties": {
+          "originSelectionRange": {
+            "$ref": "#/components/schemas/Range",
+            "description": "Span of the origin of this link."
+          },
+          "targetUri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The target resource identifier of this link."
+          },
+          "targetRange": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The full target range of this link."
+          },
+          "targetSelectionRange": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range that should be selected and revealed when this link is being followed."
+          }
+        },
+        "required": ["targetUri", "targetRange", "targetSelectionRange"]
+      },
+      "TextDocumentIdentifier": {
+        "type": "object",
+        "description": "Text documents are identified using a URI.",
+        "properties": {
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The text document's URI."
+          }
+        },
+        "required": ["uri"]
+      },
+      "TextDocumentItem": {
+        "type": "object",
+        "description": "An item to transfer a text document from the client to the server.",
+        "properties": {
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The text document's URI."
+          },
+          "languageId": {
+            "type": "string",
+            "description": "The text document's language identifier."
+          },
+          "version": {
+            "type": "integer",
+            "description": "The version number of this document."
+          },
+          "text": {
+            "type": "string",
+            "description": "The content of the opened text document."
+          }
+        },
+        "required": ["uri", "languageId", "version", "text"]
+      },
+      "VersionedTextDocumentIdentifier": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TextDocumentIdentifier" },
+          {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "integer",
+                "description": "The version number of this document."
+              }
+            },
+            "required": ["version"]
+          }
+        ]
+      },
+      "TextEdit": {
+        "type": "object",
+        "description": "A textual edit applicable to a text document.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range of the text document to be manipulated."
+          },
+          "newText": {
+            "type": "string",
+            "description": "The string to be inserted."
+          }
+        },
+        "required": ["range", "newText"]
+      },
+      "WorkspaceEdit": {
+        "type": "object",
+        "description": "A workspace edit represents changes to many resources managed in the workspace.",
+        "properties": {
+          "changes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "$ref": "#/components/schemas/TextEdit" }
+            },
+            "description": "Holds changes to existing resources."
+          },
+          "documentChanges": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/TextDocumentEdit" },
+                { "$ref": "#/components/schemas/CreateFile" },
+                { "$ref": "#/components/schemas/RenameFile" },
+                { "$ref": "#/components/schemas/DeleteFile" }
+              ]
+            },
+            "description": "Depending on the client capability workspace.workspaceEdit.resourceOperations document changes."
+          },
+          "changeAnnotations": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ChangeAnnotation" },
+            "description": "A map of change annotations that can be referenced in AnnotatedTextEdit's or create, rename and delete file / folder operations."
+          }
+        }
+      },
+      "TextDocumentEdit": {
+        "type": "object",
+        "description": "Describes textual changes on a single text document.",
+        "properties": {
+          "textDocument": {
+            "$ref": "#/components/schemas/OptionalVersionedTextDocumentIdentifier",
+            "description": "The text document to change."
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/TextEdit" },
+                { "$ref": "#/components/schemas/AnnotatedTextEdit" }
+              ]
+            },
+            "description": "The edits to be applied."
+          }
+        },
+        "required": ["textDocument", "edits"]
+      },
+      "OptionalVersionedTextDocumentIdentifier": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TextDocumentIdentifier" },
+          {
+            "type": "object",
+            "properties": {
+              "version": {
+                "oneOf": [
+                  { "type": "integer" },
+                  { "type": "null" }
+                ],
+                "description": "The version number of this document."
+              }
+            },
+            "required": ["version"]
+          }
+        ]
+      },
+      "AnnotatedTextEdit": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TextEdit" },
+          {
+            "type": "object",
+            "properties": {
+              "annotationId": {
+                "type": "string",
+                "description": "The actual annotation identifier."
+              }
+            },
+            "required": ["annotationId"]
+          }
+        ]
+      },
+      "ChangeAnnotation": {
+        "type": "object",
+        "description": "Additional information that describes document changes.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "A human-readable string describing the actual change."
+          },
+          "needsConfirmation": {
+            "type": "boolean",
+            "description": "A flag which indicates that user confirmation is needed before applying the change."
+          },
+          "description": {
+            "type": "string",
+            "description": "A human-readable string which is rendered less prominent in the user interface."
+          }
+        },
+        "required": ["label"]
+      },
+      "CreateFile": {
+        "type": "object",
+        "description": "Create file operation.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["create"]
+          },
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The resource to create."
+          },
+          "options": {
+            "$ref": "#/components/schemas/CreateFileOptions",
+            "description": "Additional options"
+          },
+          "annotationId": {
+            "type": "string",
+            "description": "An optional annotation identifer describing the operation."
+          }
+        },
+        "required": ["kind", "uri"]
+      },
+      "CreateFileOptions": {
+        "type": "object",
+        "description": "Options to create a file.",
+        "properties": {
+          "overwrite": {
+            "type": "boolean",
+            "description": "Overwrite existing file. Overwrite wins over ignoreIfExists"
+          },
+          "ignoreIfExists": {
+            "type": "boolean",
+            "description": "Ignore if exists."
+          }
+        }
+      },
+      "RenameFile": {
+        "type": "object",
+        "description": "Rename file operation.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["rename"]
+          },
+          "oldUri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The old (existing) location."
+          },
+          "newUri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The new location."
+          },
+          "options": {
+            "$ref": "#/components/schemas/RenameFileOptions",
+            "description": "Rename options."
+          },
+          "annotationId": {
+            "type": "string",
+            "description": "An optional annotation identifer describing the operation."
+          }
+        },
+        "required": ["kind", "oldUri", "newUri"]
+      },
+      "RenameFileOptions": {
+        "type": "object",
+        "description": "Rename file options.",
+        "properties": {
+          "overwrite": {
+            "type": "boolean",
+            "description": "Overwrite target if existing. Overwrite wins over ignoreIfExists"
+          },
+          "ignoreIfExists": {
+            "type": "boolean",
+            "description": "Ignores if target exists."
+          }
+        }
+      },
+      "DeleteFile": {
+        "type": "object",
+        "description": "Delete file operation.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["delete"]
+          },
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The file to delete."
+          },
+          "options": {
+            "$ref": "#/components/schemas/DeleteFileOptions",
+            "description": "Delete options."
+          },
+          "annotationId": {
+            "type": "string",
+            "description": "An optional annotation identifer describing the operation."
+          }
+        },
+        "required": ["kind", "uri"]
+      },
+      "DeleteFileOptions": {
+        "type": "object",
+        "description": "Delete file options.",
+        "properties": {
+          "recursive": {
+            "type": "boolean",
+            "description": "Delete the content recursively if a folder is denoted."
+          },
+          "ignoreIfNotExists": {
+            "type": "boolean",
+            "description": "Ignore the operation if the file doesn't exist."
+          }
+        }
+      },
+      "Command": {
+        "type": "object",
+        "description": "Represents a reference to a command.",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the command, like save."
+          },
+          "command": {
+            "type": "string",
+            "description": "The identifier of the actual command handler."
+          },
+          "arguments": {
+            "type": "array",
+            "items": {},
+            "description": "Arguments that the command handler should be invoked with."
+          }
+        },
+        "required": ["title", "command"]
+      },
+      "Diagnostic": {
+        "type": "object",
+        "description": "Represents a diagnostic, such as a compiler error or warning.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range at which the message applies."
+          },
+          "severity": {
+            "$ref": "#/components/schemas/DiagnosticSeverity",
+            "description": "The diagnostic's severity."
+          },
+          "code": {
+            "oneOf": [
+              { "type": "integer" },
+              { "type": "string" }
+            ],
+            "description": "The diagnostic's code."
+          },
+          "codeDescription": {
+            "$ref": "#/components/schemas/CodeDescription",
+            "description": "An optional property to describe the error code."
+          },
+          "source": {
+            "type": "string",
+            "description": "A human-readable string describing the source of this diagnostic."
+          },
+          "message": {
+            "type": "string",
+            "description": "The diagnostic's message."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DiagnosticTag" },
+            "description": "Additional metadata about the diagnostic."
+          },
+          "relatedInformation": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DiagnosticRelatedInformation" },
+            "description": "An array of related diagnostic information."
+          },
+          "data": {
+            "description": "A data entry field that is preserved between a textDocument/publishDiagnostics notification and textDocument/codeAction request."
+          }
+        },
+        "required": ["range", "message"]
+      },
+      "DiagnosticSeverity": {
+        "type": "integer",
+        "enum": [1, 2, 3, 4],
+        "description": "The diagnostic's severity."
+      },
+      "DiagnosticTag": {
+        "type": "integer",
+        "enum": [1, 2],
+        "description": "The diagnostic tags."
+      },
+      "DiagnosticRelatedInformation": {
+        "type": "object",
+        "description": "Represents a related message and source code location for a diagnostic.",
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/Location",
+            "description": "The location of this related diagnostic information."
+          },
+          "message": {
+            "type": "string",
+            "description": "The message of this related diagnostic information."
+          }
+        },
+        "required": ["location", "message"]
+      },
+      "CodeDescription": {
+        "type": "object",
+        "description": "Structure to capture a description for an error code.",
+        "properties": {
+          "href": {
+            "$ref": "#/components/schemas/URI",
+            "description": "An URI to open with more information about the diagnostic error."
+          }
+        },
+        "required": ["href"]
+      },
+      "MessageType": {
+        "type": "integer",
+        "enum": [1, 2, 3, 4],
+        "description": "The message type"
+      },
+      "MessageActionItem": {
+        "type": "object",
+        "description": "A message action item.",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "A short title like 'Retry', 'Open Log' etc."
+          }
+        },
+        "required": ["title"]
+      },
+      "ShowDocumentResult": {
+        "type": "object",
+        "description": "The result of a show document request.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "A boolean indicating if the show was successful."
+          }
+        },
+        "required": ["success"]
+      },
+      "ProgressToken": {
+        "oneOf": [
+          { "type": "integer" },
+          { "type": "string" }
+        ],
+        "description": "A progress token."
+      },
+      "Registration": {
+        "type": "object",
+        "description": "General parameters to register for a capability.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id used to register the request."
+          },
+          "method": {
+            "type": "string",
+            "description": "The method / capability to register for."
+          },
+          "registerOptions": {
+            "description": "Options necessary for the registration."
+          }
+        },
+        "required": ["id", "method"]
+      },
+      "Unregistration": {
+        "type": "object",
+        "description": "General parameters to unregister a capability.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id used to unregister the request or notification."
+          },
+          "method": {
+            "type": "string",
+            "description": "The method / capability to unregister for."
+          }
+        },
+        "required": ["id", "method"]
+      },
+      "WorkspaceFolder": {
+        "type": "object",
+        "description": "A workspace folder.",
+        "properties": {
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The associated URI for this workspace folder."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the workspace folder."
+          }
+        },
+        "required": ["uri", "name"]
+      },
+      "WorkspaceFoldersChangeEvent": {
+        "type": "object",
+        "description": "The workspace folder change event.",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkspaceFolder" },
+            "description": "The array of added workspace folders"
+          },
+          "removed": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WorkspaceFolder" },
+            "description": "The array of the removed workspace folders"
+          }
+        },
+        "required": ["added", "removed"]
+      },
+      "ConfigurationItem": {
+        "type": "object",
+        "description": "A configuration item.",
+        "properties": {
+          "scopeUri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The scope to get the configuration section for."
+          },
+          "section": {
+            "type": "string",
+            "description": "The configuration section asked for."
+          }
+        }
+      },
+      "FileEvent": {
+        "type": "object",
+        "description": "An event describing a file change.",
+        "properties": {
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The file's URI."
+          },
+          "type": {
+            "type": "integer",
+            "enum": [1, 2, 3],
+            "description": "The change type."
+          }
+        },
+        "required": ["uri", "type"]
+      },
+      "SymbolInformation": {
+        "type": "object",
+        "description": "Represents information about programming constructs like variables, classes, interfaces etc.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of this symbol."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SymbolKind",
+            "description": "The kind of this symbol."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SymbolTag" },
+            "description": "Tags for this symbol."
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "Indicates if this symbol is deprecated."
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location",
+            "description": "The location of this symbol."
+          },
+          "containerName": {
+            "type": "string",
+            "description": "The name of the symbol containing this symbol."
+          }
+        },
+        "required": ["name", "kind", "location"]
+      },
+      "SymbolKind": {
+        "type": "integer",
+        "enum": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26],
+        "description": "A symbol kind."
+      },
+      "SymbolTag": {
+        "type": "integer",
+        "enum": [1],
+        "description": "Symbol tags are extra annotations that tweak the rendering of a symbol."
+      },
+      "ApplyWorkspaceEditResponse": {
+        "type": "object",
+        "description": "The result of applying a workspace edit.",
+        "properties": {
+          "applied": {
+            "type": "boolean",
+            "description": "Indicates whether the edit was applied or not."
+          },
+          "failureReason": {
+            "type": "string",
+            "description": "An optional textual description for why the edit was not applied."
+          },
+          "failedChange": {
+            "type": "integer",
+            "description": "Depending on the client's failure handling strategy failedChange might contain the index of the change that failed."
+          }
+        },
+        "required": ["applied"]
+      },
+      "FileCreate": {
+        "type": "object",
+        "description": "Represents information on a file/folder create.",
+        "properties": {
+          "uri": {
+            "type": "string",
+            "description": "A file:// URI for the location of the file/folder being created."
+          }
+        },
+        "required": ["uri"]
+      },
+      "FileRename": {
+        "type": "object",
+        "description": "Represents information on a file/folder rename.",
+        "properties": {
+          "oldUri": {
+            "type": "string",
+            "description": "A file:// URI for the original location of the file/folder being renamed."
+          },
+          "newUri": {
+            "type": "string",
+            "description": "A file:// URI for the new location of the file/folder being renamed."
+          }
+        },
+        "required": ["oldUri", "newUri"]
+      },
+      "FileDelete": {
+        "type": "object",
+        "description": "Represents information on a file/folder delete.",
+        "properties": {
+          "uri": {
+            "type": "string",
+            "description": "A file:// URI for the location of the file/folder being deleted."
+          }
+        },
+        "required": ["uri"]
+      },
+      "TextDocumentContentChangeEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "range": {
+                "$ref": "#/components/schemas/Range",
+                "description": "The range of the document that changed."
+              },
+              "rangeLength": {
+                "type": "integer",
+                "description": "The optional length of the range that got replaced."
+              },
+              "text": {
+                "type": "string",
+                "description": "The new text for the provided range."
+              }
+            },
+            "required": ["range", "text"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "The new text of the whole document."
+              }
+            },
+            "required": ["text"]
+          }
+        ]
+      },
+      "TextDocumentSaveReason": {
+        "type": "integer",
+        "enum": [1, 2, 3],
+        "description": "Represents reasons why a text document is saved."
+      },
+      "CompletionContext": {
+        "type": "object",
+        "description": "Contains additional information about the context in which a completion request is triggered.",
+        "properties": {
+          "triggerKind": {
+            "$ref": "#/components/schemas/CompletionTriggerKind",
+            "description": "How the completion was triggered."
+          },
+          "triggerCharacter": {
+            "type": "string",
+            "description": "The trigger character (a single character) that has trigger code complete."
+          }
+        },
+        "required": ["triggerKind"]
+      },
+      "CompletionTriggerKind": {
+        "type": "integer",
+        "enum": [1, 2, 3],
+        "description": "How a completion was triggered"
+      },
+      "CompletionList": {
+        "type": "object",
+        "description": "Represents a collection of completion items to be presented in the editor.",
+        "properties": {
+          "isIncomplete": {
+            "type": "boolean",
+            "description": "This list it not complete."
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CompletionItem" },
+            "description": "The completion items."
+          }
+        },
+        "required": ["isIncomplete", "items"]
+      },
+      "CompletionItem": {
+        "type": "object",
+        "description": "A completion item.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The label of this completion item."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CompletionItemKind",
+            "description": "The kind of this completion item."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CompletionItemTag" },
+            "description": "Tags for this completion item."
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable string with additional information about this item."
+          },
+          "documentation": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "#/components/schemas/MarkupContent" }
+            ],
+            "description": "A human-readable string that represents a doc-comment."
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "Indicates if this item is deprecated."
+          },
+          "preselect": {
+            "type": "boolean",
+            "description": "Select this item when showing."
+          },
+          "sortText": {
+            "type": "string",
+            "description": "A string that should be used when comparing this item with other items."
+          },
+          "filterText": {
+            "type": "string",
+            "description": "A string that should be used when filtering a set of completion items."
+          },
+          "insertText": {
+            "type": "string",
+            "description": "A string that should be inserted into a document when selecting this completion."
+          },
+          "insertTextFormat": {
+            "$ref": "#/components/schemas/InsertTextFormat",
+            "description": "The format of the insert text."
+          },
+          "insertTextMode": {
+            "$ref": "#/components/schemas/InsertTextMode",
+            "description": "How whitespace and indentation is handled during completion item insertion."
+          },
+          "textEdit": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/TextEdit" },
+              { "$ref": "#/components/schemas/InsertReplaceEdit" }
+            ],
+            "description": "An edit which is applied to a document when selecting this completion."
+          },
+          "additionalTextEdits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TextEdit" },
+            "description": "An optional array of additional text edits that are applied when selecting this completion."
+          },
+          "commitCharacters": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "An optional set of characters that when pressed while this completion is active will accept it first and then type that character."
+          },
+          "command": {
+            "$ref": "#/components/schemas/Command",
+            "description": "An optional command that is executed after inserting this completion."
+          },
+          "data": {
+            "description": "A data entry field that is preserved on a completion item between a completion and a completion resolve request."
+          }
+        },
+        "required": ["label"]
+      },
+      "CompletionItemKind": {
+        "type": "integer",
+        "enum": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
+        "description": "The kind of a completion entry."
+      },
+      "CompletionItemTag": {
+        "type": "integer",
+        "enum": [1],
+        "description": "Completion item tags are extra annotations that tweak the rendering of a completion item."
+      },
+      "InsertTextFormat": {
+        "type": "integer",
+        "enum": [1, 2],
+        "description": "Defines whether the insert text in a completion item should be interpreted as plain text or a snippet."
+      },
+      "InsertTextMode": {
+        "type": "integer",
+        "enum": [1, 2],
+        "description": "How whitespace and indentation is handled during completion item insertion."
+      },
+      "InsertReplaceEdit": {
+        "type": "object",
+        "description": "A special text edit to provide an insert and a replace operation.",
+        "properties": {
+          "newText": {
+            "type": "string",
+            "description": "The string to be inserted."
+          },
+          "insert": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range if the insert is requested"
+          },
+          "replace": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range if the replace is requested."
+          }
+        },
+        "required": ["newText", "insert", "replace"]
+      },
+      "MarkupContent": {
+        "type": "object",
+        "description": "A MarkupContent literal represents a string value which content can be represented in different formats.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MarkupKind",
+            "description": "The type of the Markup"
+          },
+          "value": {
+            "type": "string",
+            "description": "The content itself"
+          }
+        },
+        "required": ["kind", "value"]
+      },
+      "MarkupKind": {
+        "type": "string",
+        "enum": ["plaintext", "markdown"],
+        "description": "Describes the content type that a client supports in various result literals."
+      },
+      "Hover": {
+        "type": "object",
+        "description": "The result of a hover request.",
+        "properties": {
+          "contents": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/MarkedString" },
+              {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/MarkedString" }
+              },
+              { "$ref": "#/components/schemas/MarkupContent" }
+            ],
+            "description": "The hover's content"
+          },
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "An optional range is a range inside a text document that is used to visualize a hover."
+          }
+        },
+        "required": ["contents"]
+      },
+      "MarkedString": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "properties": {
+              "language": { "type": "string" },
+              "value": { "type": "string" }
+            },
+            "required": ["language", "value"]
+          }
+        ],
+        "description": "MarkedString can be used to render human readable text."
+      },
+      "SignatureHelp": {
+        "type": "object",
+        "description": "Signature help represents the signature of something callable.",
+        "properties": {
+          "signatures": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SignatureInformation" },
+            "description": "One or more signatures."
+          },
+          "activeSignature": {
+            "type": "integer",
+            "description": "The active signature."
+          },
+          "activeParameter": {
+            "type": "integer",
+            "description": "The active parameter of the active signature."
+          }
+        },
+        "required": ["signatures"]
+      },
+      "SignatureInformation": {
+        "type": "object",
+        "description": "Represents the signature of something callable.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The label of this signature."
+          },
+          "documentation": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "#/components/schemas/MarkupContent" }
+            ],
+            "description": "The human-readable doc-comment of this signature."
+          },
+          "parameters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ParameterInformation" },
+            "description": "The parameters of this signature."
+          },
+          "activeParameter": {
+            "type": "integer",
+            "description": "The index of the active parameter."
+          }
+        },
+        "required": ["label"]
+      },
+      "ParameterInformation": {
+        "type": "object",
+        "description": "Represents a parameter of a callable-signature.",
+        "properties": {
+          "label": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "array",
+                "items": { "type": "integer" },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ],
+            "description": "The label of this parameter information."
+          },
+          "documentation": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "#/components/schemas/MarkupContent" }
+            ],
+            "description": "The human-readable doc-comment of this parameter."
+          }
+        },
+        "required": ["label"]
+      },
+      "SignatureHelpContext": {
+        "type": "object",
+        "description": "Additional information about the context in which a signature help request was triggered.",
+        "properties": {
+          "triggerKind": {
+            "$ref": "#/components/schemas/SignatureHelpTriggerKind",
+            "description": "Action that caused signature help to be triggered."
+          },
+          "triggerCharacter": {
+            "type": "string",
+            "description": "Character that caused signature help to be triggered."
+          },
+          "isRetrigger": {
+            "type": "boolean",
+            "description": "true if signature help was already showing when it was triggered."
+          },
+          "activeSignatureHelp": {
+            "$ref": "#/components/schemas/SignatureHelp",
+            "description": "The currently active SignatureHelp."
+          }
+        },
+        "required": ["triggerKind", "isRetrigger"]
+      },
+      "SignatureHelpTriggerKind": {
+        "type": "integer",
+        "enum": [1, 2, 3],
+        "description": "How a signature help was triggered."
+      },
+      "ReferenceContext": {
+        "type": "object",
+        "description": "Reference context.",
+        "properties": {
+          "includeDeclaration": {
+            "type": "boolean",
+            "description": "Include the declaration of the current symbol."
+          }
+        },
+        "required": ["includeDeclaration"]
+      },
+      "DocumentHighlight": {
+        "type": "object",
+        "description": "A document highlight is a range inside a text document which deserves special attention.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range this highlight applies to."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentHighlightKind",
+            "description": "The highlight kind, default is DocumentHighlightKind.Text."
+          }
+        },
+        "required": ["range"]
+      },
+      "DocumentHighlightKind": {
+        "type": "integer",
+        "enum": [1, 2, 3],
+        "description": "A document highlight kind."
+      },
+      "DocumentSymbol": {
+        "type": "object",
+        "description": "Represents programming constructs like variables, classes, interfaces etc. that appear in a document.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of this symbol."
+          },
+          "detail": {
+            "type": "string",
+            "description": "More detail for this symbol, e.g the signature of a function."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SymbolKind",
+            "description": "The kind of this symbol."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SymbolTag" },
+            "description": "Tags for this document symbol."
+          },
+          "deprecated": {
+            "type": "boolean",
+            "description": "Indicates if this symbol is deprecated."
+          },
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range enclosing this symbol not including leading/trailing whitespace but everything else like comments."
+          },
+          "selectionRange": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range that should be selected and revealed when this symbol is being picked."
+          },
+          "children": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DocumentSymbol" },
+            "description": "Children of this symbol, e.g. properties of a class."
+          }
+        },
+        "required": ["name", "kind", "range", "selectionRange"]
+      },
+      "CodeActionContext": {
+        "type": "object",
+        "description": "Contains additional diagnostic information about the context in which a code action is run.",
+        "properties": {
+          "diagnostics": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Diagnostic" },
+            "description": "An array of diagnostics known on the client side overlapping the range provided to the textDocument/codeAction request."
+          },
+          "only": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CodeActionKind" },
+            "description": "Requested kind of actions to return."
+          }
+        },
+        "required": ["diagnostics"]
+      },
+      "CodeActionKind": {
+        "type": "string",
+        "description": "The kind of a code action."
+      },
+      "CodeAction": {
+        "type": "object",
+        "description": "A code action represents a change that can be performed in code.",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "A short, human-readable, title for this code action."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CodeActionKind",
+            "description": "The kind of the code action."
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Diagnostic" },
+            "description": "The diagnostics that this code action resolves."
+          },
+          "isPreferred": {
+            "type": "boolean",
+            "description": "Marks this as a preferred action."
+          },
+          "disabled": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "Human readable description of why the code action is currently disabled."
+              }
+            },
+            "required": ["reason"],
+            "description": "Marks that the code action cannot currently be applied."
+          },
+          "edit": {
+            "$ref": "#/components/schemas/WorkspaceEdit",
+            "description": "The workspace edit this code action performs."
+          },
+          "command": {
+            "$ref": "#/components/schemas/Command",
+            "description": "A command this code action executes."
+          },
+          "data": {
+            "description": "A data entry field that is preserved on a code action between a textDocument/codeAction and a codeAction/resolve request."
+          }
+        },
+        "required": ["title"]
+      },
+      "CodeLens": {
+        "type": "object",
+        "description": "A code lens represents a command that should be shown along with source text.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range in which this code lens is valid."
+          },
+          "command": {
+            "$ref": "#/components/schemas/Command",
+            "description": "The command this code lens represents."
+          },
+          "data": {
+            "description": "A data entry field that is preserved on a code lens item between a code lens and a code lens resolve request."
+          }
+        },
+        "required": ["range"]
+      },
+      "DocumentLink": {
+        "type": "object",
+        "description": "A document link is a range in a text document that links to an internal or external resource.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range this link applies to."
+          },
+          "target": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The uri this link points to."
+          },
+          "tooltip": {
+            "type": "string",
+            "description": "The tooltip text when you hover over this link."
+          },
+          "data": {
+            "description": "A data entry field that is preserved on a document link between a DocumentLinkRequest and a DocumentLinkResolveRequest."
+          }
+        },
+        "required": ["range"]
+      },
+      "ColorInformation": {
+        "type": "object",
+        "description": "Color information.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range in the document where this color appears."
+          },
+          "color": {
+            "$ref": "#/components/schemas/Color",
+            "description": "The actual color value for this color range."
+          }
+        },
+        "required": ["range", "color"]
+      },
+      "Color": {
+        "type": "object",
+        "description": "Represents a color in RGBA space.",
+        "properties": {
+          "red": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The red component of this color in the range [0-1]."
+          },
+          "green": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The green component of this color in the range [0-1]."
+          },
+          "blue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The blue component of this color in the range [0-1]."
+          },
+          "alpha": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The alpha component of this color in the range [0-1]."
+          }
+        },
+        "required": ["red", "green", "blue", "alpha"]
+      },
+      "ColorPresentation": {
+        "type": "object",
+        "description": "Color presentation.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The label of this color presentation."
+          },
+          "textEdit": {
+            "$ref": "#/components/schemas/TextEdit",
+            "description": "An edit which is applied to a document when selecting this presentation for the color."
+          },
+          "additionalTextEdits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TextEdit" },
+            "description": "An optional array of additional text edits that are applied when selecting this color presentation."
+          }
+        },
+        "required": ["label"]
+      },
+      "FormattingOptions": {
+        "type": "object",
+        "description": "Value-object describing what options formatting should use.",
+        "properties": {
+          "tabSize": {
+            "type": "integer",
+            "description": "Size of a tab in spaces."
+          },
+          "insertSpaces": {
+            "type": "boolean",
+            "description": "Prefer spaces over tabs."
+          },
+          "trimTrailingWhitespace": {
+            "type": "boolean",
+            "description": "Trim trailing whitespace on a line."
+          },
+          "insertFinalNewline": {
+            "type": "boolean",
+            "description": "Insert a newline character at the end of the file if one does not exist."
+          },
+          "trimFinalNewlines": {
+            "type": "boolean",
+            "description": "Trim all newlines after the final newline at the end of the file."
+          }
+        },
+        "required": ["tabSize", "insertSpaces"],
+        "additionalProperties": {
+          "oneOf": [
+            { "type": "boolean" },
+            { "type": "integer" },
+            { "type": "string" }
+          ]
+        }
+      },
+      "FoldingRange": {
+        "type": "object",
+        "description": "Represents a folding range.",
+        "properties": {
+          "startLine": {
+            "type": "integer",
+            "description": "The zero-based start line of the range to fold."
+          },
+          "startCharacter": {
+            "type": "integer",
+            "description": "The zero-based character offset from where the folded range starts."
+          },
+          "endLine": {
+            "type": "integer",
+            "description": "The zero-based end line of the range to fold."
+          },
+          "endCharacter": {
+            "type": "integer",
+            "description": "The zero-based character offset before the folded range ends."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Describes the kind of the folding range such as comment or region."
+          }
+        },
+        "required": ["startLine", "endLine"]
+      },
+      "SelectionRange": {
+        "type": "object",
+        "description": "A selection range represents a part of a selection hierarchy.",
+        "properties": {
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The Range of this selection range."
+          },
+          "parent": {
+            "$ref": "#/components/schemas/SelectionRange",
+            "description": "The parent selection range containing this range."
+          }
+        },
+        "required": ["range"]
+      },
+      "CallHierarchyItem": {
+        "type": "object",
+        "description": "Call hierarchy item.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of this item."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SymbolKind",
+            "description": "The kind of this item."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SymbolTag" },
+            "description": "Tags for this item."
+          },
+          "detail": {
+            "type": "string",
+            "description": "More detail for this item, e.g the signature of a function."
+          },
+          "uri": {
+            "$ref": "#/components/schemas/DocumentUri",
+            "description": "The resource identifier of this item."
+          },
+          "range": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range enclosing this symbol not including leading/trailing whitespace but everything else like comments."
+          },
+          "selectionRange": {
+            "$ref": "#/components/schemas/Range",
+            "description": "The range that should be selected and revealed when this symbol is being picked."
+          },
+          "data": {
+            "description": "A data entry field that is preserved between a call hierarchy prepare and incoming calls or outgoing calls requests."
+          }
+        },
+        "required": ["name", "kind", "uri", "range", "selectionRange"]
+      },
+      "CallHierarchyIncomingCall": {
+        "type": "object",
+        "description": "Call hierarchy incoming call.",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/CallHierarchyItem",
+            "description": "The item that makes the call."
+          },
+          "fromRanges": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Range" },
+            "description": "The ranges at which the calls appear."
+          }
+        },
+        "required": ["from", "fromRanges"]
+      },
+      "CallHierarchyOutgoingCall": {
+        "type": "object",
+        "description": "Call hierarchy outgoing call.",
+        "properties": {
+          "to": {
+            "$ref": "#/components/schemas/CallHierarchyItem",
+            "description": "The item that is called."
+          },
+          "fromRanges": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Range" },
+            "description": "The range at which this item is called."
+          }
+        },
+        "required": ["to", "fromRanges"]
+      },
+      "SemanticTokens": {
+        "type": "object",
+        "description": "Semantic tokens.",
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "description": "An optional result id."
+          },
+          "data": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "The actual tokens."
+          }
+        },
+        "required": ["data"]
+      },
+      "SemanticTokensDelta": {
+        "type": "object",
+        "description": "Semantic tokens delta.",
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "description": "An optional result id."
+          },
+          "edits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SemanticTokensEdit" },
+            "description": "The semantic token edits to transform a previous result into a new result."
+          }
+        },
+        "required": ["edits"]
+      },
+      "SemanticTokensEdit": {
+        "type": "object",
+        "description": "Semantic tokens edit.",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "description": "The start offset of the edit."
+          },
+          "deleteCount": {
+            "type": "integer",
+            "description": "The count of elements to remove."
+          },
+          "data": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "The elements to insert."
+          }
+        },
+        "required": ["start", "deleteCount"]
+      },
+      "LinkedEditingRanges": {
+        "type": "object",
+        "description": "Linked editing ranges.",
+        "properties": {
+          "ranges": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Range" },
+            "description": "A list of ranges that can be renamed together."
+          },
+          "wordPattern": {
+            "type": "string",
+            "description": "An optional word pattern (regular expression) that describes valid contents for the given ranges."
+          }
+        },
+        "required": ["ranges"]
+      },
+      "Moniker": {
+        "type": "object",
+        "description": "Moniker definition to match LSIF 0.5 moniker definition.",
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "description": "The scheme of the moniker."
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The identifier of the moniker."
+          },
+          "unique": {
+            "$ref": "#/components/schemas/UniquenessLevel",
+            "description": "The scope in which the moniker is unique"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MonikerKind",
+            "description": "The moniker kind if known."
+          }
+        },
+        "required": ["scheme", "identifier", "unique"]
+      },
+      "UniquenessLevel": {
+        "type": "string",
+        "enum": ["document", "project", "group", "scheme", "global"],
+        "description": "Moniker uniqueness level to define scope of the moniker."
+      },
+      "MonikerKind": {
+        "type": "string",
+        "enum": ["import", "export", "local"],
+        "description": "The moniker kind."
+      },
+      "ClientInfo": {
+        "type": "object",
+        "description": "Information about the client",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the client as defined by the client."
+          },
+          "version": {
+            "type": "string",
+            "description": "The client's version as defined by the client."
+          }
+        },
+        "required": ["name"]
+      },
+      "ClientCapabilities": {
+        "type": "object",
+        "description": "Client capabilities",
+        "properties": {
+          "workspace": {
+            "type": "object",
+            "description": "Workspace specific client capabilities."
+          },
+          "textDocument": {
+            "type": "object",
+            "description": "Text document specific client capabilities."
+          },
+          "window": {
+            "type": "object",
+            "description": "Window specific client capabilities."
+          },
+          "general": {
+            "type": "object",
+            "description": "General client capabilities."
+          },
+          "experimental": {
+            "description": "Experimental client capabilities."
+          }
+        }
+      },
+      "InitializeResult": {
+        "type": "object",
+        "description": "The result of the initialize request.",
+        "properties": {
+          "capabilities": {
+            "$ref": "#/components/schemas/ServerCapabilities",
+            "description": "The capabilities the language server provides."
+          },
+          "serverInfo": {
+            "$ref": "#/components/schemas/ServerInfo",
+            "description": "Information about the server."
+          }
+        },
+        "required": ["capabilities"]
+      },
+      "ServerCapabilities": {
+        "type": "object",
+        "description": "Server capabilities",
+        "properties": {
+          "textDocumentSync": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/TextDocumentSyncOptions" },
+              { "$ref": "#/components/schemas/TextDocumentSyncKind" }
+            ],
+            "description": "Defines how text documents are synced."
+          },
+          "completionProvider": {
+            "$ref": "#/components/schemas/CompletionOptions",
+            "description": "The server provides completion support."
+          },
+          "hoverProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/HoverOptions" }
+            ],
+            "description": "The server provides hover support."
+          },
+          "signatureHelpProvider": {
+            "$ref": "#/components/schemas/SignatureHelpOptions",
+            "description": "The server provides signature help support."
+          },
+          "declarationProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DeclarationOptions" },
+              { "$ref": "#/components/schemas/DeclarationRegistrationOptions" }
+            ],
+            "description": "The server provides go to declaration support."
+          },
+          "definitionProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DefinitionOptions" }
+            ],
+            "description": "The server provides goto definition support."
+          },
+          "typeDefinitionProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/TypeDefinitionOptions" },
+              { "$ref": "#/components/schemas/TypeDefinitionRegistrationOptions" }
+            ],
+            "description": "The server provides goto type definition support."
+          },
+          "implementationProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/ImplementationOptions" },
+              { "$ref": "#/components/schemas/ImplementationRegistrationOptions" }
+            ],
+            "description": "The server provides goto implementation support."
+          },
+          "referencesProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/ReferenceOptions" }
+            ],
+            "description": "The server provides find references support."
+          },
+          "documentHighlightProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DocumentHighlightOptions" }
+            ],
+            "description": "The server provides document highlight support."
+          },
+          "documentSymbolProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DocumentSymbolOptions" }
+            ],
+            "description": "The server provides document symbol support."
+          },
+          "codeActionProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/CodeActionOptions" }
+            ],
+            "description": "The server provides code actions."
+          },
+          "codeLensProvider": {
+            "$ref": "#/components/schemas/CodeLensOptions",
+            "description": "The server provides code lens."
+          },
+          "documentLinkProvider": {
+            "$ref": "#/components/schemas/DocumentLinkOptions",
+            "description": "The server provides document link support."
+          },
+          "colorProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DocumentColorOptions" },
+              { "$ref": "#/components/schemas/DocumentColorRegistrationOptions" }
+            ],
+            "description": "The server provides color provider support."
+          },
+          "documentFormattingProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DocumentFormattingOptions" }
+            ],
+            "description": "The server provides document formatting."
+          },
+          "documentRangeFormattingProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/DocumentRangeFormattingOptions" }
+            ],
+            "description": "The server provides document range formatting."
+          },
+          "documentOnTypeFormattingProvider": {
+            "$ref": "#/components/schemas/DocumentOnTypeFormattingOptions",
+            "description": "The server provides document formatting on typing."
+          },
+          "renameProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/RenameOptions" }
+            ],
+            "description": "The server provides rename support."
+          },
+          "foldingRangeProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/FoldingRangeOptions" },
+              { "$ref": "#/components/schemas/FoldingRangeRegistrationOptions" }
+            ],
+            "description": "The server provides folding provider support."
+          },
+          "executeCommandProvider": {
+            "$ref": "#/components/schemas/ExecuteCommandOptions",
+            "description": "The server provides execute command support."
+          },
+          "selectionRangeProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/SelectionRangeOptions" },
+              { "$ref": "#/components/schemas/SelectionRangeRegistrationOptions" }
+            ],
+            "description": "The server provides selection range support."
+          },
+          "linkedEditingRangeProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/LinkedEditingRangeOptions" },
+              { "$ref": "#/components/schemas/LinkedEditingRangeRegistrationOptions" }
+            ],
+            "description": "The server provides linked editing range support."
+          },
+          "callHierarchyProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/CallHierarchyOptions" },
+              { "$ref": "#/components/schemas/CallHierarchyRegistrationOptions" }
+            ],
+            "description": "The server provides call hierarchy support."
+          },
+          "semanticTokensProvider": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/SemanticTokensOptions" },
+              { "$ref": "#/components/schemas/SemanticTokensRegistrationOptions" }
+            ],
+            "description": "The server provides semantic tokens support."
+          },
+          "monikerProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/MonikerOptions" },
+              { "$ref": "#/components/schemas/MonikerRegistrationOptions" }
+            ],
+            "description": "Whether server provides moniker support."
+          },
+          "workspaceSymbolProvider": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/WorkspaceSymbolOptions" }
+            ],
+            "description": "The server provides workspace symbol support."
+          },
+          "workspace": {
+            "type": "object",
+            "description": "Workspace specific server capabilities",
+            "properties": {
+              "workspaceFolders": {
+                "$ref": "#/components/schemas/WorkspaceFoldersServerCapabilities",
+                "description": "The server supports workspace folder."
+              },
+              "fileOperations": {
+                "type": "object",
+                "description": "The server is interested in file notifications/requests."
+              }
+            }
+          },
+          "experimental": {
+            "description": "Experimental server capabilities."
+          }
+        }
+      },
+      "ServerInfo": {
+        "type": "object",
+        "description": "Information about the server",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the server as defined by the server."
+          },
+          "version": {
+            "type": "string",
+            "description": "The server's version as defined by the server."
+          }
+        },
+        "required": ["name"]
+      },
+      "TextDocumentSyncKind": {
+        "type": "integer",
+        "enum": [0, 1, 2],
+        "description": "Defines how the host (editor) should sync document changes to the language server."
+      },
+      "TextDocumentSyncOptions": {
+        "type": "object",
+        "description": "Text document sync options.",
+        "properties": {
+          "openClose": {
+            "type": "boolean",
+            "description": "Open and close notifications are sent to the server."
+          },
+          "change": {
+            "$ref": "#/components/schemas/TextDocumentSyncKind",
+            "description": "Change notifications are sent to the server."
+          },
+          "willSave": {
+            "type": "boolean",
+            "description": "If present will save notifications are sent to the server."
+          },
+          "willSaveWaitUntil": {
+            "type": "boolean",
+            "description": "If present will save wait until requests are sent to the server."
+          },
+          "save": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "$ref": "#/components/schemas/SaveOptions" }
+            ],
+            "description": "If present save notifications are sent to the server."
+          }
+        }
+      },
+      "SaveOptions": {
+        "type": "object",
+        "description": "Save options.",
+        "properties": {
+          "includeText": {
+            "type": "boolean",
+            "description": "The client is supposed to include the content on save."
+          }
+        }
+      },
+      "CompletionOptions": {
+        "type": "object",
+        "description": "Completion options.",
+        "properties": {
+          "triggerCharacters": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Most tools trigger completion request automatically without explicitly requesting it using a keyboard shortcut."
+          },
+          "allCommitCharacters": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The list of all possible characters that commit a completion."
+          },
+          "resolveProvider": {
+            "type": "boolean",
+            "description": "The server provides support to resolve additional information for a completion item."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "HoverOptions": {
+        "type": "object",
+        "description": "Hover options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "SignatureHelpOptions": {
+        "type": "object",
+        "description": "Signature help options.",
+        "properties": {
+          "triggerCharacters": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The characters that trigger signature help automatically."
+          },
+          "retriggerCharacters": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of characters that re-trigger signature help."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DeclarationOptions": {
+        "type": "object",
+        "description": "Declaration options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DeclarationRegistrationOptions": {
+        "type": "object",
+        "description": "Declaration registration options."
+      },
+      "DefinitionOptions": {
+        "type": "object",
+        "description": "Definition options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "TypeDefinitionOptions": {
+        "type": "object",
+        "description": "Type definition options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "TypeDefinitionRegistrationOptions": {
+        "type": "object",
+        "description": "Type definition registration options."
+      },
+      "ImplementationOptions": {
+        "type": "object",
+        "description": "Implementation options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "ImplementationRegistrationOptions": {
+        "type": "object",
+        "description": "Implementation registration options."
+      },
+      "ReferenceOptions": {
+        "type": "object",
+        "description": "Reference options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentHighlightOptions": {
+        "type": "object",
+        "description": "Document highlight options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentSymbolOptions": {
+        "type": "object",
+        "description": "Document symbol options.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "A human-readable string that is shown when multiple outlines trees are shown for the same document."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "CodeActionOptions": {
+        "type": "object",
+        "description": "Code action options.",
+        "properties": {
+          "codeActionKinds": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CodeActionKind" },
+            "description": "CodeActionKinds that this server may return."
+          },
+          "resolveProvider": {
+            "type": "boolean",
+            "description": "The server provides support to resolve additional information for a code action."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "CodeLensOptions": {
+        "type": "object",
+        "description": "Code lens options.",
+        "properties": {
+          "resolveProvider": {
+            "type": "boolean",
+            "description": "Code lens has a resolve provider as well."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentLinkOptions": {
+        "type": "object",
+        "description": "Document link options.",
+        "properties": {
+          "resolveProvider": {
+            "type": "boolean",
+            "description": "Document links have a resolve provider as well."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentColorOptions": {
+        "type": "object",
+        "description": "Document color options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentColorRegistrationOptions": {
+        "type": "object",
+        "description": "Document color registration options."
+      },
+      "DocumentFormattingOptions": {
+        "type": "object",
+        "description": "Document formatting options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentRangeFormattingOptions": {
+        "type": "object",
+        "description": "Document range formatting options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "DocumentOnTypeFormattingOptions": {
+        "type": "object",
+        "description": "Document on type formatting options.",
+        "properties": {
+          "firstTriggerCharacter": {
+            "type": "string",
+            "description": "A character on which formatting should be triggered, like }."
+          },
+          "moreTriggerCharacter": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "More trigger characters."
+          }
+        },
+        "required": ["firstTriggerCharacter"]
+      },
+      "RenameOptions": {
+        "type": "object",
+        "description": "Rename options.",
+        "properties": {
+          "prepareProvider": {
+            "type": "boolean",
+            "description": "Renames should be checked and tested before being executed."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "FoldingRangeOptions": {
+        "type": "object",
+        "description": "Folding range options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "FoldingRangeRegistrationOptions": {
+        "type": "object",
+        "description": "Folding range registration options."
+      },
+      "ExecuteCommandOptions": {
+        "type": "object",
+        "description": "Execute command options.",
+        "properties": {
+          "commands": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The commands to be executed on the server"
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        },
+        "required": ["commands"]
+      },
+      "SelectionRangeOptions": {
+        "type": "object",
+        "description": "Selection range options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "SelectionRangeRegistrationOptions": {
+        "type": "object",
+        "description": "Selection range registration options."
+      },
+      "LinkedEditingRangeOptions": {
+        "type": "object",
+        "description": "Linked editing range options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "LinkedEditingRangeRegistrationOptions": {
+        "type": "object",
+        "description": "Linked editing range registration options."
+      },
+      "CallHierarchyOptions": {
+        "type": "object",
+        "description": "Call hierarchy options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "CallHierarchyRegistrationOptions": {
+        "type": "object",
+        "description": "Call hierarchy registration options."
+      },
+      "SemanticTokensOptions": {
+        "type": "object",
+        "description": "Semantic tokens options.",
+        "properties": {
+          "legend": {
+            "$ref": "#/components/schemas/SemanticTokensLegend",
+            "description": "The legend used by the server"
+          },
+          "range": {
+            "oneOf": [
+              { "type": "boolean" },
+              { "type": "object" }
+            ],
+            "description": "Server supports providing semantic tokens for a specific range of a document."
+          },
+          "full": {
+            "oneOf": [
+              { "type": "boolean" },
+              {
+                "type": "object",
+                "properties": {
+                  "delta": {
+                    "type": "boolean",
+                    "description": "The server supports deltas for full documents."
+                  }
+                }
+              }
+            ],
+            "description": "Server supports providing semantic tokens for a full document."
+          },
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        },
+        "required": ["legend"]
+      },
+      "SemanticTokensRegistrationOptions": {
+        "type": "object",
+        "description": "Semantic tokens registration options."
+      },
+      "SemanticTokensLegend": {
+        "type": "object",
+        "description": "Semantic tokens legend.",
+        "properties": {
+          "tokenTypes": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The token types a server uses."
+          },
+          "tokenModifiers": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The token modifiers a server uses."
+          }
+        },
+        "required": ["tokenTypes", "tokenModifiers"]
+      },
+      "MonikerOptions": {
+        "type": "object",
+        "description": "Moniker options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "MonikerRegistrationOptions": {
+        "type": "object",
+        "description": "Moniker registration options."
+      },
+      "WorkspaceSymbolOptions": {
+        "type": "object",
+        "description": "Workspace symbol options.",
+        "properties": {
+          "workDoneProgress": {
+            "type": "boolean",
+            "description": "The server supports work done progress."
+          }
+        }
+      },
+      "WorkspaceFoldersServerCapabilities": {
+        "type": "object",
+        "description": "Workspace folders server capabilities.",
+        "properties": {
+          "supported": {
+            "type": "boolean",
+            "description": "The server has support for workspace folders"
+          },
+          "changeNotifications": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "boolean" }
+            ],
+            "description": "Whether the server wants to receive workspace folder change notifications."
+          }
+        }
+      }
+    }
+  }
+}
